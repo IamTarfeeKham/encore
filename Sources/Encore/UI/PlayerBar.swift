@@ -53,6 +53,8 @@ struct PlayerBar: View {
     }
 
     @State private var barWidth: CGFloat = 1400
+    /// Bumped only when a song becomes liked, so the thumb bounces for that moment alone.
+    @State private var likePops = 0
     private func updateWidth(_ w: CGFloat) {
         if abs(w - barWidth) > 1 { DispatchQueue.main.async { barWidth = w } }
     }
@@ -67,7 +69,7 @@ struct PlayerBar: View {
                 Artwork(url: t.thumbnail, cornerRadius: 8, size: 52)
                     .frame(width: 52, height: 52)
                     .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
-                    .onTapGesture { withAnimation(.spring(duration: 0.5, bounce: 0.15)) { model.showNowPlaying.toggle() } }
+                    .onTapGesture { withAnimation(.spring(duration: 0.3)) { model.showNowPlaying.toggle() } }
                     .help("Show Now Playing")
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
@@ -80,9 +82,14 @@ struct PlayerBar: View {
                 .layoutPriority(1)
                 if !narrow {
                 HStack(spacing: 8) {
-                    Button { player.toggleLike() } label: {
+                    Button {
+                        let willLike = player.likeStatus != .like
+                        player.toggleLike()
+                        if willLike { likePops += 1 }
+                    } label: {
                         Image(systemName: player.likeStatus == .like ? "hand.thumbsup.fill" : "hand.thumbsup")
                             .foregroundStyle(player.likeStatus == .like ? Color.accentColor : .primary)
+                            .symbolEffect(.bounce, value: likePops)
                     }.hoverTip(player.likeStatus == .like ? "Remove like" : "Like")
                     Button { player.toggleDislike() } label: {
                         Image(systemName: player.likeStatus == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown")
@@ -130,7 +137,7 @@ struct PlayerBar: View {
                 // Always lands on the lyrics (even from the Artwork view); closes them if showing.
                 let lyricsShown = model.showNowPlaying && prefs.nowPlayingLayout == .lyrics
                 Button {
-                    withAnimation(.spring(duration: 0.45)) {
+                    withAnimation(.spring(duration: 0.3)) {
                         if lyricsShown { model.showNowPlaying = false } else {
                             prefs.nowPlayingLayout = .lyrics
                             model.showNowPlaying = true
@@ -150,7 +157,7 @@ struct PlayerBar: View {
                 }
                 .foregroundStyle(model.miniPlayerOpen ? Color.accentColor : .primary)
                 .hoverTip(model.miniPlayerOpen ? "Close Mini Player" : "Mini Player")
-                Button { withAnimation(.spring(duration: 0.45)) { model.showNowPlaying.toggle() } } label: {
+                Button { withAnimation(.spring(duration: 0.3)) { model.showNowPlaying.toggle() } } label: {
                     Image(systemName: model.showNowPlaying ? "chevron.down" : "chevron.up")
                 }
                 .hoverTip(model.showNowPlaying ? "Close Now Playing" : "Open Now Playing")

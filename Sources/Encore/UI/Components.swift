@@ -501,7 +501,7 @@ struct ShelfView: View {
             .padding(.horizontal, -28)
             .onChange(of: scrollRequest) {
                 guard let r = scrollRequest else { return }
-                withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.45)) { proxy.scrollTo(r, anchor: .leading) }
+                withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)) { proxy.scrollTo(r, anchor: .leading) }
                 scrollRequest = nil
             }
         } }
@@ -528,7 +528,7 @@ struct ShelfView: View {
             .padding(.horizontal, -28)
             .onChange(of: scrollRequest) {
                 guard let r = scrollRequest else { return }
-                withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.45)) { proxy.scrollTo(r, anchor: .leading) }
+                withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)) { proxy.scrollTo(r, anchor: .leading) }
                 scrollRequest = nil
             }
         } }
@@ -553,7 +553,8 @@ struct ShelfView: View {
 
     private var moods: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12)], spacing: 12) {
-            ForEach(shelf.items) { item in MoodTile(item: item) }
+            // Fewer choices to scan; See All has the rest.
+            ForEach(shelf.moreBrowseId == nil ? shelf.items : Array(shelf.items.prefix(15))) { item in MoodTile(item: item) }
         }
     }
 }

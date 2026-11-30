@@ -204,7 +204,7 @@ struct MiniPlayerView: View {
                         WindowOpener.open = WindowOpener.open ?? openWindow
                         let mainOnScreen = WindowOpener.mainWindow.map { $0.isVisible && !$0.isMiniaturized && !NSApp.isHidden } ?? false
                         if mainOnScreen {
-                            withAnimation(.spring(duration: 0.45, bounce: 0.12)) { AppModel.shared.showNowPlaying = true }
+                            withAnimation(.spring(duration: 0.3)) { AppModel.shared.showNowPlaying = true }
                         } else {
                             var t = Transaction(); t.disablesAnimations = true
                             withTransaction(t) { AppModel.shared.showNowPlaying = true }

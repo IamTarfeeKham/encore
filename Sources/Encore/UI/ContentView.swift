@@ -300,7 +300,9 @@ struct SidebarView: View {
                 Text(section.rawValue).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
                 if section == .playlists {
-                    Button { model.newPlaylistFor = [] } label: { Image(systemName: "plus") }
+                    Button { model.newPlaylistFor = [] } label: {
+                        Image(systemName: "plus").frame(width: 24, height: 22).contentShape(Rectangle())
+                    }
                         .buttonStyle(.plain).foregroundStyle(.secondary).help("New Playlist")
                 }
                 Image(systemName: "chevron.down")

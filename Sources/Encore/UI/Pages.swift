@@ -1096,7 +1096,7 @@ struct ChipScroller: View {
     }
 
     private func scroll(to i: Int) {
-        withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.45)) { pos = chips[i].title }
+        withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)) { pos = chips[i].title }
     }
 }
 

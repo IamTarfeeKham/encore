@@ -39,7 +39,7 @@ struct NowPlayingView: View {
 
     private var topBar: some View {
         HStack {
-            Button { withAnimation(.spring(duration: 0.5, bounce: 0.12)) { model.showNowPlaying = false } } label: {
+            Button { withAnimation(.spring(duration: 0.3)) { model.showNowPlaying = false } } label: {
                 Image(systemName: "chevron.down")
             }
             // The button is the whole glass circle, so its hover fill covers it.
