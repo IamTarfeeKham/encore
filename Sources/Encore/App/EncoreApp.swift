@@ -429,7 +429,7 @@ enum MenuBarActivation {
             MainActor.assumeIsolated {
                 // The panel can appear a moment after activation; check twice.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { restore(final: false) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { restore(final: true) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { restore(final: true); showMainIfNothingShown() }
             }
         }
     }
@@ -466,6 +466,21 @@ enum MenuBarActivation {
 
     /// Set when the Dock icon is clicked: that activation must bring the window forward.
     static var reopenedAt = Date.distantPast
+
+    /// ⌘-Tab (unlike a Dock click) never asks the app to reopen, and the hidden player's
+    /// parking window counts as a visible window, so with the main window closed or
+    /// minimised, switching to the app showed nothing. Bring it back, unless the app
+    /// was activated for one of its other windows (menu-bar player, mini player, About…).
+    private static func showMainIfNothingShown() {
+        guard NSApp.isActive, Date().timeIntervalSince(reopenedAt) > 1,   // Dock click: already handled
+              !menuBarPanelIsOpen, !AppModel.shared.miniPlayerOpen else { return }
+        let main = WindowOpener.mainWindow
+        if let main, main.isVisible, !main.isMiniaturized { return }
+        let otherShown = NSApp.windows.contains { w in
+            w !== main && w.isVisible && !w.isMiniaturized && w.styleMask.contains(.titled)
+        }
+        if !otherShown { WindowOpener.showMain() }
+    }
 
     /// After activating: if the menu-bar player is open, send the main window back
     /// behind the window that was in front before.
