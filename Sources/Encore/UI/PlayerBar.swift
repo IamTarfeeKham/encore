@@ -511,10 +511,14 @@ struct CAProgressBar: NSViewRepresentable {
     var fraction: Double
     var perSecond: Double
     var syncTick: Int
+    /// nil: the label colour (main window). The lock screen passes white.
+    var trackColor: NSColor? = nil
+    var fillColor: NSColor? = nil
 
     final class BarView: NSView {
         let track = CALayer(), fill = CALayer()
         var fraction = 0.0, perSecond = 0.0
+        var trackColor: NSColor?, fillColor: NSColor?
         override init(frame: NSRect) {
             super.init(frame: frame)
             wantsLayer = true
@@ -522,6 +526,8 @@ struct CAProgressBar: NSViewRepresentable {
             fill.anchorPoint = CGPoint(x: 0, y: 0.5)
         }
         required init?(coder: NSCoder) { fatalError() }
+        // Display only: clicks go to the SwiftUI seek gesture around it.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
         override func layout() { super.layout(); apply() }
         override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); apply() }
 
@@ -529,8 +535,8 @@ struct CAProgressBar: NSViewRepresentable {
             let b = bounds
             CATransaction.begin(); CATransaction.setDisableActions(true)
             effectiveAppearance.performAsCurrentDrawingAppearance {
-                track.backgroundColor = NSColor.labelColor.withAlphaComponent(0.16).cgColor
-                fill.backgroundColor = NSColor.labelColor.withAlphaComponent(0.7).cgColor
+                track.backgroundColor = (trackColor ?? NSColor.labelColor.withAlphaComponent(0.16)).cgColor
+                fill.backgroundColor = (fillColor ?? NSColor.labelColor.withAlphaComponent(0.7)).cgColor
             }
             track.frame = b
             track.cornerRadius = b.height / 2
@@ -556,6 +562,7 @@ struct CAProgressBar: NSViewRepresentable {
     func makeNSView(context: Context) -> BarView { BarView() }
     func updateNSView(_ v: BarView, context: Context) {
         v.fraction = fraction; v.perSecond = perSecond
+        v.trackColor = trackColor; v.fillColor = fillColor
         v.apply()
     }
 }

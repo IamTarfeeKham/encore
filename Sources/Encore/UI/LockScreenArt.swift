@@ -246,8 +246,17 @@ private struct AppleScrubber: View {
             Text(fmt(f * clock.duration)).frame(width: 36, alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.25))
-                    Capsule().fill(.white.opacity(0.75)).frame(width: g.size.width * f)
+                    if drag == nil {
+                        // Glides on its own between the once-a-second updates.
+                        CAProgressBar(fraction: min(max(clock.now() / d, 0), 1),
+                                      perSecond: player.isPlaying ? clock.rate / d : 0,
+                                      syncTick: Int(clock.time) &+ clock.epoch,
+                                      trackColor: .white.withAlphaComponent(0.25),
+                                      fillColor: .white.withAlphaComponent(0.75))
+                    } else {
+                        Capsule().fill(.white.opacity(0.25))
+                        Capsule().fill(.white.opacity(0.75)).frame(width: g.size.width * f)
+                    }
                 }
                 .frame(height: 7)
                 .frame(maxHeight: .infinity)

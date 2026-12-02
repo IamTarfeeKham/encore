@@ -68,7 +68,7 @@ final class NowPlayingService {
                 notify(t)
             }
             payload["state"] = player.isPlaying ? "playing" : "paused"
-            payload["pos"] = ["duration": player.clock.duration, "position": player.clock.time,
+            payload["pos"] = ["duration": player.clock.duration, "position": player.clock.now(),
                               "rate": player.playbackRate]
         } else {
             if sentMetaFor != nil { sentMetaFor = nil; payload["meta"] = NSNull() }
